@@ -19,21 +19,21 @@ const (
 )
 
 func parseTraining(data string) (int, string, time.Duration, error) {
-	// Разделить строку на слайс строк
+	// Разделяем строку на слайс строк
 	parts := strings.Split(data, ",")
 
-	// Проверить, чтобы длина слайса была равна 3
+	// Проверяем, чтобы длина слайса была равна 3
 	if len(parts) != 3 {
 		return 0, "", 0, errors.New("неверный формат строки: ожидается формат 'шаги,вид_активности,продолжительность'")
 	}
 
-	// Преобразовать первый элемент (количество шагов) в int
+	// Преобразовываем первый элемент (количество шагов) в int
 	steps, err := strconv.Atoi(parts[0])
 	if err != nil {
 		return 0, "", 0, fmt.Errorf("ошибка преобразования шагов: %w", err)
 	}
 
-	// Проверить, что количество шагов больше 0
+	// Проверяем, что количество шагов больше 0
 	if steps <= 0 {
 		return 0, "", 0, errors.New("количество шагов должно быть больше 0")
 	}
@@ -44,13 +44,13 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 		return 0, "", 0, errors.New("вид активности не может быть пустым")
 	}
 
-	// Преобразовать третий элемент в time.Duration
+	// Преобразовываем третий элемент в time.Duration
 	duration, err := time.ParseDuration(parts[2])
 	if err != nil {
 		return 0, "", 0, fmt.Errorf("ошибка парсинга продолжительности: %w", err)
 	}
 
-	// Проверить, что продолжительность больше 0
+	// Проверяем, что продолжительность больше 0
 	if duration <= 0 {
 		return 0, "", 0, errors.New("продолжительность должна быть больше 0")
 	}
@@ -59,36 +59,36 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 }
 
 func distance(steps int, height float64) float64 {
-	// Проверка на некорректные значения
+	// Проверяем на некорректные значения
 	if steps <= 0 || height <= 0 {
 		return 0
 	}
 
-	// Рассчитать длину шага
+	// Рассчитываем длину шага
 	stepLen := height * stepLengthCoefficient
 
-	// Умножить количество шагов на длину шага и разделить на метры в км
+	// Умножаем количество шагов на длину шага и разделить на метры в км
 	return (float64(steps) * stepLen) / mInKm
 }
 
 func meanSpeed(steps int, height float64, duration time.Duration) float64 {
-	// Проверить, что продолжительность больше 0
+	// Проверяем, что продолжительность больше 0
 	if duration <= 0 {
 		return 0
 	}
 
-	// Вычислить дистанцию
+	// Вычисляем дистанцию
 	dist := distance(steps, height)
 
-	// Перевести продолжительность в часы
+	// Переводим продолжительность в часы
 	hours := duration.Hours()
 
-	// Вычислить среднюю скорость
+	// Вычисляем среднюю скорость
 	return dist / hours
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// Проверить входные параметры
+	// Проверяем входные параметры
 	if steps <= 0 {
 		return 0, errors.New("количество шагов должно быть больше 0")
 	}
@@ -102,20 +102,20 @@ func RunningSpentCalories(steps int, weight, height float64, duration time.Durat
 		return 0, errors.New("продолжительность должна быть больше 0")
 	}
 
-	// Рассчитать среднюю скорость
+	// Рассчитываем среднюю скорость
 	speed := meanSpeed(steps, height, duration)
 
-	// Перевести продолжительность в минуты
+	// Переводим продолжительность в минуты
 	durationMinutes := duration.Minutes()
 
-	// Рассчитать калории
+	// Рассчитываем калории
 	calories := (weight * speed * durationMinutes) / minInH
 
 	return calories, nil
 }
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// Проверить входные параметры
+	// Проверяем входные параметры
 	if steps <= 0 {
 		return 0, errors.New("количество шагов должно быть больше 0")
 	}
@@ -129,23 +129,23 @@ func WalkingSpentCalories(steps int, weight, height float64, duration time.Durat
 		return 0, errors.New("продолжительность должна быть больше 0")
 	}
 
-	// Рассчитать среднюю скорость
+	// Рассчитываем среднюю скорость
 	speed := meanSpeed(steps, height, duration)
 
-	// Перевести продолжительность в минуты
+	// Переводим продолжительность в минуты
 	durationMinutes := duration.Minutes()
 
-	// Рассчитать калории
+	// Рассчитываем калории
 	calories := (weight * speed * durationMinutes) / minInH
 
-	// Применить корректирующий коэффициент
+	// Применяем корректирующий коэффициент
 	calories *= walkingCaloriesCoefficient
 
 	return calories, nil
 }
 
 func TrainingInfo(data string, weight, height float64) (string, error) {
-	// Получить значения с помощью parseTraining()
+	// Получаем значения с помощью parseTraining()
 	steps, activity, duration, err := parseTraining(data)
 	if err != nil {
 		log.Println(err)
@@ -183,7 +183,7 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 		return "", fmt.Errorf("неизвестный тип тренировки: %s", activity)
 	}
 
-	// Сформировать строку для возврата (добавлен \n в конце)
+	// Формируем строку для возврата
 	return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n",
 		activityType, duration.Hours(), dist, speed, calories), nil
 }
